@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>有孔ボード棚 オーダープレビュー</title>
+<meta name="claude:search" content="有孔ボードに取り付ける3Dプリント棚のオーダー用プレビュー。穴径・ピッチ・板厚・全長・奥行きを入力すると、上フック2本のブラケットと棚板の3Dモデルがその場で変わり、長い棚は分割して連結する。注文用の仕様コードとサイズ別の価格が表示され、BASEの商品ページへ進める。ペグボード棚のコンフィギュレーター。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2efe8,#15171a);--ink:light-dark(#1b1d20,#eceae4);--sub:light-dark(#5d6168,#a3a7ad);--card:light-dark(#ffffff,#202328);--line:light-dark(#dcd6ca,#33373e);--acc:#ff6a1a;--board:#c8a274}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed")</script>
+<style>
+.embed header,.embed .note,.embed .facts,.embed .pnote,.embed .f small,.embed .ord ol,.embed .hint{display:none}
+.embed body{background:transparent}
+.embed .app{padding:0;gap:12px}
+.embed .view{position:relative;top:auto;height:460px;min-height:0}
+.embed .panel{padding:14px;gap:10px}
+.embed .panel h2{font-size:16px}
+.embed .pre{display:none}
+.presel{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:15px}
+.embed .pre button{min-height:34px;padding:5px 8px;font-size:12.5px}
+.embed .num input{padding:7px 4px 7px 8px}
+.embed .rg{height:26px}
+.embed .grp{padding-top:10px;gap:8px}
+.embed .code{padding:12px;gap:6px}.embed .code output{font-size:18px}
+.embed .ord{padding:12px;gap:6px}.embed .ordtop strong{font-size:22px}
+@media(max-width:880px){.embed .view{height:380px}}
+@media(max-width:480px){.embed .view{height:300px}.embed .vbar{left:8px;right:8px;bottom:8px}.embed .seg button{padding:6px 10px;min-height:34px;font-size:13px}}
+</style>
+<style>
+header{max-width:1240px;margin:0 auto;padding:22px 16px 14px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(28px,4.4vw,44px);font-weight:900}
+header p{margin:0;color:var(--sub);max-width:46ch}
+</style>
+<header>
+  <h1>ボードに合わせて、棚をつくる。</h1>
+  <p>お手持ちの有孔ボードの穴径・ピッチ・板厚を入れると、棚とブラケットがその寸法で組み上がります。</p>
+</header>
+
+<style>
+.app{max-width:1240px;margin:0 auto;padding:0 16px 24px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px}
+@media(max-width:880px){.app{grid-template-columns:minmax(0,1fr)}}
+.view{position:relative;border-radius:14px;overflow:hidden;height:min(78vh,760px);min-height:420px;align-self:start;position:sticky;top:12px;background:radial-gradient(120% 90% at 30% 20%,light-dark(#fbfaf6,#2a2e34),light-dark(#e4ddcf,#111316))}
+@media(max-width:880px){.view{position:relative;top:auto;height:62vh}}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.vbar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;pointer-events:none}
+.vbar>*{pointer-events:auto}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sw{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 8px}
+.sw button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw button[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:1px}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--sub)}
+.hint{position:absolute;top:12px;left:12px;font-size:13px;color:var(--sub);background:color-mix(in srgb,var(--card) 80%,transparent);padding:4px 10px;border-radius:8px}
+</style>
+<section class="app">
+  <div class="view">
+    <div id="load">3Dビューを読み込み中…</div>
+    <canvas id="cv" aria-label="棚の3Dプレビュー"></canvas>
+    <div class="hint">ドラッグで回転・ピンチ／ホイールで拡大</div>
+    <div class="vbar">
+      <div class="seg" role="group" aria-label="表示">
+        <button id="asm" aria-pressed="true">組み立て</button>
+        <button id="exp" aria-pressed="false">分解</button>
+        <button id="rst">視点リセット</button>
+      </div>
+      <div class="sw" id="sw" role="group" aria-label="色"></div>
+    </div>
+  </div>
+
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.panel h2{font-size:18px;font-weight:700}
+.pre{display:flex;flex-wrap:wrap;gap:6px}
+.pre button{border:1px solid var(--line);background:none;border-radius:8px;padding:8px 10px;min-height:44px;cursor:pointer;font-size:14px}
+.pre button:hover{border-color:var(--acc)}
+.pre button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.pnote{color:var(--sub);font-size:13px;margin-top:-6px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:4px 10px;align-items:center}
+.f label{font-weight:700}
+.rg{grid-column:1/-1;width:100%;height:32px;accent-color:var(--acc);margin:0}
+.f small{grid-column:1/-1;color:var(--sub);font-size:13px;margin-top:-2px}
+.num{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.num input{width:100%;border:0;background:none;padding:10px 4px 10px 10px;font-size:16px;text-align:right}
+.num span{padding:0 10px 0 4px;color:var(--sub);font-size:14px}
+.num:focus-within{outline:2px solid var(--acc)}
+.grp{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.code{background:var(--ink);color:var(--bg);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.code b{font-size:13px;font-weight:400;opacity:.75}
+.code output{font-size:22px;font-weight:900;letter-spacing:.02em;overflow-wrap:anywhere}
+.code button{align-self:start;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 16px;min-height:44px;font-weight:700;cursor:pointer}
+.ord{border:2px solid var(--acc);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.ordtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ordtop span{font-weight:700}.ordtop strong{font-size:26px;font-weight:900}
+.ord p{margin:0;color:var(--sub);font-size:13px}
+.ord ol{margin:0;padding-left:1.3em;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.buy{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;background:var(--acc);color:#fff;font-weight:900;text-decoration:none}
+.buy[aria-disabled=true]{background:var(--sub)}
+.buy[hidden]{display:none}
+.warn{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.warn li{padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.warn li.ok{background:color-mix(in srgb,#3a9d5d 16%,transparent)}
+</style>
+  <form class="panel" id="frm" novalidate>
+    <h2>ボードの寸法</h2>
+    <div class="pre" id="pre"></div>
+    <small id="pnote" class="pnote">お手持ちのボードに近いものを選び、穴径・厚みは実物を測って調整してください。同じ「25mmピッチ」でも、穴径や厚みはメーカーで少しずつ違います。</small>
+    <div class="f"><label for="d">穴径</label><div class="num"><input id="d" type="number" step="0.5" min="4" max="9" inputmode="decimal"><span>mm</span></div><small>穴の直径。4〜9mm</small></div>
+    <div class="f"><label for="p">ピッチ</label><div class="num"><input id="p" type="number" step="0.5" min="15" max="40" inputmode="decimal"><span>mm</span></div><small>隣り合う穴の中心どうしの間隔</small></div>
+    <div class="f"><label for="t">板厚</label><div class="num"><input id="t" type="number" step="0.5" min="3" max="9" inputmode="decimal"><span>mm</span></div><small>ボードの厚み。フックの長さが変わります</small></div>
+    <div class="grp">
+      <h2>棚のサイズ</h2>
+      <div class="f"><label for="W">全長</label><div class="num"><input id="W" type="number" step="1" min="60" max="1500" inputmode="numeric"><span>mm</span></div><input class="rg" id="Wr" type="range" min="60" max="1500" step="1" aria-label="全長スライダー"><small id="Wn"></small></div>
+      <div class="f"><label for="D">奥行き</label><div class="num"><input id="D" type="number" step="1" min="80" max="250" inputmode="numeric"><span>mm</span></div><input class="rg" id="Dr" type="range" min="80" max="250" step="1" aria-label="奥行きスライダー"><small>80〜250mm、1mm単位。ブラケットの長さとリブの位置も追従します</small></div>
+      <div class="f"><label>ブラケット</label><div class="seg" role="group" aria-label="ブラケットの補強"><button type="button" id="b2" aria-pressed="true">標準</button><button type="button" id="b3" aria-pressed="false">補強</button></div><small>補強：ブラケットの間隔が150mmを超えるところに1本足します</small></div>
+    </div>
+    <div class="code">
+      <b>仕様コード（ご注文時に貼り付けてください）</b>
+      <output id="code"></output>
+      <button type="button" id="cp">コピー</button>
+    </div>
+    <div class="ord" id="ord">
+      <div class="ordtop"><span id="otier"></span><strong id="oprice"></strong></div>
+      <p id="onote"></p>
+      <a id="obuy" class="buy" href="https://pegfit.base.shop">BASEで注文する</a>
+      <ol>
+        <li>上の「コピー」で仕様コードをコピー</li>
+        <li>「BASEで注文する」から商品ページを開く</li>
+        <li>「仕様コード」欄に貼り付け、「色」で <b id="ocol"></b> を選んでカートへ</li>
+      </ol>
+    </div>
+    <ul class="warn" id="warn"></ul>
+  </form>
+</section>
+
+<style>
+.facts{max-width:1240px;margin:0 auto;padding:4px 16px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.facts div{border-top:3px solid var(--ink);padding-top:10px}
+.facts strong{display:block;font-size:30px;font-weight:900;line-height:1.1}
+.facts span{color:var(--sub);font-size:14px}
+.note{max-width:1240px;margin:0 auto;padding:0 16px 40px;color:var(--sub);font-size:13px}
+</style>
+<section class="facts" aria-label="寸法の要約">
+  <div><strong id="fS"></strong><span>上フックと下ピンの間隔（穴の段数）。フックは上下2本</span></div>
+  <div><strong id="fPeg"></strong><span>対応する穴径（フック・ピンは穴に合わせて仕上げます）</span></div>
+  <div><strong id="fSlot"></strong><span id="fSlotL">棚板・ブラケット・クリップ</span></div>
+  <div><strong id="fG"></strong><span>材料の目安（PETG・全部品）</span></div>
+</section>
+<p class="note">ブラケットは上フック2本＋下ピン1本の構造です。形状は寸法に合わせて自動で作り直した簡略表示です。250mmを超える長さは棚板を分割し、継ぎ目の下にブラケットを置いて前面をクリップで留めます。継ぎ目を含め、耐荷重は未検証です。材料の重さは充填率を仮定した概算です。</p>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+{
+const $=id=>document.getElementById(id);
+const PRESETS=[
+ {n:'ダイソー デザインボード',d:5,p:25,t:5,s:'穴径約5・ピッチ約25・厚み約5mm（各社の紹介記事より）'},
+ {n:'セリア 有孔ボード',d:5,p:25,t:5,s:'A4・スリム型とも穴径約5・ピッチ約25・厚み約5mm'},
+ {n:'ホームセンター プリント合板 4mm',d:5,p:25,t:4,s:'カット品に多い「5Φ-25mm・厚み4mm」'},
+ {n:'ホームセンター シナ合板 5.5mm',d:5,p:25,t:5.5,s:'和気産業「穴あきボード」など。穴径5・ピッチ25・厚み5.5mm'},
+ {n:'店舗什器用（穴6・25ピッチ）',d:6,p:25,t:5.5,s:'店研創意などの有孔パネル。孔径6・ピッチ25・厚み5〜5.5mm'},
+ {n:'30mmピッチ（穴6）',d:6,p:30,t:5.5,s:'30mmピッチは穴5か6が主流。穴径は実物で確かめてください'},
+ {n:'光 パンチングボード（1インチ）',d:5,p:25.4,t:3,s:'ピッチ約25.4mm（1インチ）。厚み3mmと5.5mmがあり、穴径は要実測'},
+ {n:'試作ボード 穴8・30ピッチ',d:8,p:30,t:5.5,s:'いま手元にある試作棚の寸法'}];
+const COLORS=[['オレンジ','#ff6a1a'],['ホワイト','#f1f1ee'],['グレー','#7c8188'],['ブラック','#26282c']];
+let P={d:8,p:30,t:5.5,W:240,D:150,n:2,c:'#f1f1ee'};
+try{Object.assign(P,JSON.parse(localStorage.getItem('pbshelf')||'{}'))}catch(e){}
+
+/* ---------- geometry helpers ---------- */
+const box=(x0,x1,y0,y1,z0,z1)=>{const g=new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0);g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);return g};
+function clip(poly,f){const o=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],fa=f(a),fb=f(b);if(fa>=0)o.push(a);if((fa>=0)!==(fb>=0)){const t=fa/(fa-fb);o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return o}
+function roundPoly(pts,rad){const o=[],n=pts.length;for(let i=0;i<n;i++){const q0=pts[(i-1+n)%n],q=pts[i],q1=pts[(i+1)%n];const a=[q0[0]-q[0],q0[1]-q[1]],b=[q1[0]-q[0],q1[1]-q[1]];const la=Math.hypot(a[0],a[1]),lb=Math.hypot(b[0],b[1]),r=Math.min(rad,la/3,lb/3);const s=[q[0]+a[0]/la*r,q[1]+a[1]/la*r],e=[q[0]+b[0]/lb*r,q[1]+b[1]/lb*r];for(let k=0;k<=6;k++){const t=k/6;o.push([(1-t)**2*s[0]+2*(1-t)*t*q[0]+t*t*e[0],(1-t)**2*s[1]+2*(1-t)*t*q[1]+t*t*e[1]])}}return o}
+const toShape=(pts,S=THREE.Shape)=>{const s=new S();s.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)s.lineTo(pts[i][0],pts[i][1]);s.closePath();return s};
+/* profile in (u=y, v=z) extruded along x from x0 for len */
+function prism(pts,x0,len){const g=new THREE.ExtrudeGeometry(toShape(pts),{depth:len,bevelEnabled:false});g.applyMatrix4(new THREE.Matrix4().set(0,0,1,x0,1,0,0,0,0,1,0,0,0,0,0,1));return g}
+function dShape(r,zc,uc,uMin=-1e9,uMax=1e9){let pts=[];for(let i=0;i<48;i++){const a=i/48*Math.PI*2;pts.push([uc+r*Math.cos(a),zc+r*Math.sin(a)])}pts=clip(pts,q=>q[1]);pts=clip(pts,q=>q[0]-uMin);pts=clip(pts,q=>uMax-q[0]);return pts}
+function volume(g){const n=g.index?g.toNonIndexed():g,a=n.attributes.position.array;let v=0;for(let i=0;i<a.length;i+=9){v+=a[i]*(a[i+4]*a[i+8]-a[i+5]*a[i+7])-a[i+1]*(a[i+3]*a[i+8]-a[i+5]*a[i+6])+a[i+2]*(a[i+3]*a[i+7]-a[i+4]*a[i+6])}return Math.abs(v/6)}
+
+/* ---------- parametric model ---------- */
+function derive(P){
+  const p=P.p,d=P.d,t=P.t,D=P.D;
+  const K=Math.max(3,Math.round(P.W/p)),kmax=Math.max(3,Math.floor(250/p)),m=Math.ceil(K/kmax);
+  const ks=Array(m).fill(Math.floor(K/m));let ex=K%m;
+  for(let i=0;ex>0;i++,ex--){const j=i%2?m-1-Math.floor(i/2):Math.floor(i/2);ks[j]++}
+  const mods=[];let x=0;const f=v=>+v.toFixed(2);ks.forEach((k,i)=>{mods.push({x,w:f(k*p),k,L:i>0,R:i<m-1});x=f(x+k*p)});
+  const W=x, S=p*Math.ceil(70/p);
+  const ribs=[20];for(let y=65;y<=D-35;y+=45)ribs.push(y);if(ribs.length<2)ribs.push(D-30);
+  let br=[p,f(W-p)];mods.slice(1).forEach(md=>br.push(md.x));br=[...new Set(br)].sort((a,b)=>a-b);
+  if(P.n===3){const add=[];for(let i=0;i<br.length-1;i++){if(br[i+1]-br[i]>150){const mid=Math.round((br[i]+br[i+1])/2/p)*p;if(mid>br[i]&&mid<br[i+1])add.push(mid)}}br=[...br,...add].sort((a,b)=>a-b)}
+  br=br.map(f);
+  /* 表示用の簡略形状（実際の印刷形状とは異なる） */
+  const r=d/2, zc=r, del=0;
+  return {W,D,d,p,t,S,ribs,mods,br,r,zc,del,K,seams:mods.slice(1).map(md=>md.x)};
+}
+function shelfGeom(M,md){
+  const {D,ribs,p}=M,w=md.w,g=[],H=9.2,F=1.2,h=0.8;
+  g.push(box(0,w,0,D,0,F));
+  g.push(md.L?box(4.2,5.8,1.6,D-1.6,F,H):box(0,1.6,0,D,F,H));
+  g.push(md.R?box(w-5.8,w-4.2,1.6,D-1.6,F,H):box(w-1.6,w,0,D,F,H));
+  g.push(box(0,w,0,1.6,F,H),box(0,w,D-1.6,D,F,H));
+  for(let x=p/2;x<w-2;x+=p)g.push(box(x-h,x+h,1.6,D-1.6,F,H));
+  for(const y of ribs){g.push(box(md.L?0:1.6,md.R?w:w-1.6,y-h,y+h,F,5));let s=md.L?4.2:1.6;
+    for(let i=1;i<md.k;i++){const x=i*p;if(x-4.2>s)g.push(box(s,x-4.2,y-h,y+h,5,H));s=x+4.2}
+    const e=md.R?w-4.2:w-1.6;if(e>s)g.push(box(s,e,y-h,y+h,5,H))}
+  return mergeGeometries(g);
+}
+function clipGeom(){const c=0,T=1.6;return mergeGeometries([box(-12,12,-(T+c+T),T+c,0,T),box(-12,12,-(T+c+T),-(T+c),T,T+6),box(-12,12,c,c+T,T,T+8.5)])}
+const circ=(uc,zc,r,n=48)=>{const p=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;p.push([uc+r*Math.cos(a),zc+r*Math.sin(a)])}return p};
+function bracketGeom(M){
+  const {D,S,ribs,r,zc,del,t,p}=M,L=D-10,B=-(S+12),yA=3,wp=9,ws=9.5,xd=ribs[ribs.length-1],top=r-del;
+  const out=[[0,B],[6,B],[xd,yA],[L-20,yA],[L,6],[L,11],[L-1,12]];
+  for(const x of [...ribs].reverse())out.push([x+0.8,12],[x+0.8,8],[x-0.8,8],[x-0.8,12]);
+  out.push([1.9,12],[1.9,top],[0,top]);
+  const sh=toShape(out);
+  const m=(yA-B)/(xd-6),off=ws*Math.sqrt(1+m*m),yd=x=>B+m*(x-6)+off,xi=6+(yA-B-off)/m;
+  const webs=ribs.slice(1,-1).filter(w=>w+2.5<xi-8);
+  const e=[wp];webs.forEach(w=>e.push(w-2.5,w+2.5));e.push(xi);
+  for(let i=0;i<e.length;i+=2){const a=e[i],b=Math.min(e[i+1],xi-14);if(b-a<6||yA-yd(a)<6)continue;
+    const poly=yA-yd(b)>2?[[a,yd(a)],[b,yd(b)],[b,yA],[a,yA]]:[[a,yd(a)],[b,yA],[a,yA]];
+    sh.holes.push(toShape(roundPoly(poly,4),THREE.Path))}
+  const parts=[new THREE.ExtrudeGeometry(sh,{depth:8,bevelEnabled:false,curveSegments:4})];
+  for(const u0 of [0,-p])parts.push(prism(circ(u0,zc,r,24),-(t+2),t+2));
+  parts.push(prism(circ(-S,zc,r,24),-t,t));
+  return mergeGeometries(parts);
+}
+function boardGeom(M,x0,x1,y0,y1){
+  const {p,d,t,zc}=M,c0=4-zc,parts=[];let a=x0;
+  while(a<x1-0.01){let b=Math.min(x1,c0+(Math.floor((a-c0)/p)+8)*p+p/2);if(x1-b<p)b=x1;
+    const s=toShape([[a,y0],[b,y0],[b,y1],[a,y1]]);
+    for(let x=c0+Math.ceil((a+d/2+0.5-c0)/p)*p;x<b-d/2-0.5;x+=p)for(let y=Math.ceil((y0+d)/p)*p;y<y1-d;y+=p){const h=new THREE.Path();h.absarc(x,y,d/2,0,Math.PI*2,true);s.holes.push(h)}
+    parts.push(new THREE.ExtrudeGeometry(s,{depth:t,bevelEnabled:false,curveSegments:16}));a=b}
+  const g=mergeGeometries(parts);g.translate(0,0,-t);return g;
+}
+
+/* ---------- scene ---------- */
+const cv=$('cv'),view=cv.parentElement;
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,1,5000);
+const ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a7f70,1.6));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-260,420,520);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-500,right:500,top:500,bottom:-500,near:10,far:2000});sun.shadow.bias=-0.0005;scene.add(sun,sun.target);
+const matP=new THREE.MeshStandardMaterial({color:P.c,roughness:.45,metalness:0});
+const matB=new THREE.MeshStandardMaterial({color:0xc8a274,roughness:.85});
+const matC=new THREE.MeshStandardMaterial({color:0xff6a1a,roughness:.45});
+const root=new THREE.Group();scene.add(root);
+let shelves=[],brs=[],clips=[],board,M,ex=0,exT=0,camFit=true;
+
+function build(){
+  M=derive(P);
+  root.traverse(o=>o.geometry&&o.geometry.dispose());root.clear();shelves=[];brs=[];clips=[];
+  let vol=0;
+  M.mods.forEach((md,i)=>{const g=shelfGeom(M,md);vol+=volume(g)*0.9;g.applyMatrix4(new THREE.Matrix4().set(1,0,0,md.x,0,0,-1,13.2,0,1,0,0,0,0,0,1));
+    const m=new THREE.Mesh(g,matP);m.castShadow=m.receiveShadow=true;m.userData.i=i-(M.mods.length-1)/2;root.add(m);shelves.push(m)});
+  const bg=bracketGeom(M);vol+=volume(bg)*0.6*M.br.length;
+  for(const x of M.br){const g=bg.clone();g.applyMatrix4(new THREE.Matrix4().set(0,0,-1,x+4,0,1,0,0,1,0,0,0,0,0,0,1));const m=new THREE.Mesh(g,matP);m.castShadow=m.receiveShadow=true;root.add(m);brs.push(m)}
+  const cg=clipGeom();vol+=volume(cg)*M.seams.length;
+  for(const x of M.seams){const g=cg.clone();g.applyMatrix4(new THREE.Matrix4().set(-1,0,0,x,0,0,1,4-1.6,0,1,0,M.D,0,0,0,1));const m=new THREE.Mesh(g,matC);m.castShadow=true;root.add(m);clips.push(m)}
+  const bx0=-1.5*M.p,bx1=M.W+1.5*M.p,by0=-M.S-2*M.p,by1=12+2.6*M.p;
+  board=new THREE.Mesh(boardGeom(M,bx0,bx1,by0,by1),matB);board.receiveShadow=true;root.add(board);
+  const hw=M.W/2+200;Object.assign(sun.shadow.camera,{left:-hw,right:hw,top:hw,bottom:-hw});sun.shadow.camera.updateProjectionMatrix();
+  sun.position.set(M.W/2-260,420,520);sun.target.position.set(M.W/2,-M.S/2,0);
+  $('fG').textContent=Math.round(vol/1000*1.27)+' g';
+  $('fS').textContent=M.S+' mm（'+(M.S/M.p)+'段）';
+  $('fPeg').textContent='Φ'+M.d+' mm';
+  $('fSlot').textContent=M.mods.length+'枚・'+M.br.length+'本・'+M.seams.length+'個';
+  const split=M.mods.map(md=>md.w).join('＋');
+  $('Wn').textContent=(M.mods.length>1?'棚板 '+split+' mm に分割（継ぎ目'+M.seams.length+'か所）':'棚板1枚・'+M.K+'穴分')+(M.W===+P.W?'':'。ピッチの倍数に合わせて '+M.W+'mm');
+  $('code').textContent=`H${M.d}-P${M.p}-T${M.t}-L${M.W}-D${M.D}-B${M.br.length}`;
+  order(M);
+  const w=[];
+  if(M.d<5)w.push('穴径5mm未満はピンが細くなるため、軽い物向けです');
+  if(M.p<M.d*2)w.push('ピッチに対して穴が大きすぎます。数値を確かめてください');
+  if(M.seams.length)w.push('継ぎ目の真下にブラケットが来る配置です。前面クリップ'+M.seams.length+'個で段差とズレを止めます');
+  if(!w.length||(w.length===1&&M.seams.length))w.unshift('この寸法で製作できます');
+  $('warn').innerHTML=w.map(s=>`<li class="${s.startsWith('この寸法')?'ok':''}">${s}</li>`).join('');
+  if(camFit){fit();camFit=false}
+  try{localStorage.setItem('pbshelf',JSON.stringify(P))}catch(e){}
+}
+const EMBED=document.documentElement.classList.contains('embed'),HERE=new URLSearchParams(location.search).get('item');
+const ITEMS={S:{id:'169365593',price:1500,max:125},M:{id:'169365638',price:2000,max:200},L:{id:'169365661',price:2500,max:250}};
+const CNAME={'#ff6a1a':'オレンジ','#f1f1ee':'ホワイト','#7c8188':'グレー','#26282c':'ブラック'};
+function order(M){
+  $('ocol').textContent=CNAME[P.c]||'ホワイト';
+  const b=$('obuy');
+  if(M.mods.length>1||M.br.length>2){
+    $('otier').textContent=M.mods.length>1?'継ぎ足しタイプ（棚板'+M.mods.length+'枚）':'補強タイプ（ブラケット'+M.br.length+'本）';
+    $('oprice').textContent='お見積り';
+    $('onote').textContent='この構成は個別にお見積りします。仕様コードを添えて、ショップのお問い合わせからご連絡ください。';
+    b.textContent='お問い合わせへ';b.href='https://pegfit.base.shop/inquiry';b.hidden=false;return;
+  }
+  const k=M.W<=125?'S':M.W<=200?'M':'L',it=ITEMS[k];
+  $('otier').textContent='サイズ '+k+'（幅'+M.W+'mm）';
+  $('oprice').textContent=it.price.toLocaleString('ja-JP')+' 円';
+  $('onote').textContent='棚板1枚＋ブラケット2本。送料は全国一律400円です。';
+  b.textContent='BASEで注文する（サイズ '+k+'）';b.href='https://pegfit.base.shop/items/'+it.id;b.hidden=false;
+  if(EMBED){
+    if(HERE===it.id){b.hidden=true;$('onote').textContent='このサイズで合っています。仕様コードをコピーし、このページの「仕様コード」欄に貼り付けて、色「'+(CNAME[P.c]||'ホワイト')+'」を選んでカートへ。';}
+    else if(HERE){b.textContent='サイズ '+k+' の商品ページへ移動';$('onote').textContent='この幅はサイズ '+k+'（'+it.price.toLocaleString('ja-JP')+'円）の商品です。移動してから仕様コードを貼り付けてください。';}
+  }
+}
+function fit(){const s=Math.max(Math.min(M.W,900),M.S+90,M.D)*1.9,tg=new THREE.Vector3(M.W/2,-M.S/2+20,M.D/3);ctl.target.copy(tg);cam.position.set(tg.x+s*.62,tg.y+s*.38,tg.z+s*.78);ctl.update()}
+function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(view);size();
+R.setAnimationLoop(()=>{ex+=(exT-ex)*0.12;shelves.forEach(s=>s.position.set(s.userData.i*ex*24,ex*45,ex*20));brs.forEach(b=>b.position.z=ex*28);clips.forEach(c=>c.position.set(0,-ex*30,ex*50));ctl.update();R.render(scene,cam)});
+
+/* ---------- UI ---------- */
+const ids=['d','p','t','W','D'];
+const sync=()=>{ids.forEach(k=>$(k).value=P[k]);$('Wr').value=P.W;$('Dr').value=P.D};
+let pend=0;const later=()=>{if(pend)return;pend=requestAnimationFrame(()=>{pend=0;build()})};
+['W','D'].forEach(k=>$(k+'r').addEventListener('input',()=>{P[k]=+$(k+'r').value;$(k).value=P[k];later()}));
+$('Wr').addEventListener('change',()=>{camFit=true;build()});
+$('pre').innerHTML=PRESETS.map((q,i)=>`<button type="button" data-i="${i}">${q.n}</button>`).join('');
+if(EMBED){const sel=document.createElement('select');sel.className='presel';sel.setAttribute('aria-label','ボードの種類');sel.innerHTML='<option value="">ボードの種類を選ぶ（任意）</option>'+PRESETS.map((q,i)=>`<option value="${i}">${q.n}</option>`).join('');$('pre').after(sel);sel.onchange=()=>{if(sel.value==='')return;$('pre').querySelectorAll('button')[sel.value].click()}}
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=PRESETS[b.dataset.i];Object.assign(P,{d:q.d,p:q.p,t:q.t});$('pnote').textContent=q.n+'：'+q.s;$('pre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));sync();camFit=true;build()});
+const lim={d:[4,9],p:[15,40],t:[3,9],W:[60,1500],D:[80,250]};
+ids.forEach(k=>$(k).addEventListener('change',()=>{let v=parseFloat($(k).value);if(!isFinite(v))v=P[k];v=Math.min(lim[k][1],Math.max(lim[k][0],v));P[k]=v;sync();build()}));
+$('frm').addEventListener('submit',e=>e.preventDefault());
+const setN=n=>{P.n=n;$('b2').setAttribute('aria-pressed',n===2);$('b3').setAttribute('aria-pressed',n===3);build()};
+$('b2').onclick=()=>setN(2);$('b3').onclick=()=>setN(3);
+const setE=v=>{exT=v;$('asm').setAttribute('aria-pressed',!v);$('exp').setAttribute('aria-pressed',!!v)};
+$('asm').onclick=()=>setE(0);$('exp').onclick=()=>setE(1);$('rst').onclick=fit;
+$('sw').innerHTML=COLORS.map(([n,c])=>`<button type="button" title="${n}" aria-label="${n}" data-c="${c}" style="background:${c}" aria-pressed="${c===P.c}"></button>`).join('');
+$('sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;P.c=b.dataset.c;matP.color.set(P.c);$('ocol').textContent=CNAME[P.c]||'';if(EMBED)order(M);$('sw').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('pbshelf',JSON.stringify(P))}catch(e){}});
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('cp').textContent='コピーしました'}catch(e){$('cp').textContent='長押しで選択してコピー'}setTimeout(()=>$('cp').textContent='コピー',1800)};
+sync();$('b2').setAttribute('aria-pressed',P.n===2);$('b3').setAttribute('aria-pressed',P.n===3);
+build();$('load').remove();
+if(document.documentElement.classList.contains('embed')){
+  $('obuy').target='_top';
+  const send=()=>parent.postMessage({pegfitHeight:Math.ceil(document.body.getBoundingClientRect().height)},'*');
+  const hro=new ResizeObserver(send);hro.observe(document.body);send();
+}
+
+}
+</script>
+</body>
+</html>
